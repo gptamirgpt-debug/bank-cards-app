@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5b4bdb">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg">
+<link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>کارت‌های بانکی من</title>
+<title>کارت‌نما</title>
+<meta name="description" content="نگهداری امن و ساده اطلاعات کارت‌ها و حساب‌های بانکی روی گوشی. گروه نرم‌افزاری امیر.">
 <style>
 :root{--bg:#f2f3fb;--ink:#1c1b33;--mute:#6b6f8a;--brand:#5b4bdb;--brand2:#8b5cf6;--line:#e7e9f4;--danger:#e5484d;--ok:#12a36b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -21,6 +22,7 @@ header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,var(--b
 .bar1{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 h1{font-size:19px;margin:0;font-weight:800}
 h1 small{display:block;font-size:12px;font-weight:400;opacity:.85}
+h1 small.pub{font-size:10px;opacity:.75;line-height:1.35}
 .iconbtn{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center}
 .iconbtn svg{width:22px;height:22px}
 #search{width:100%;border:0;border-radius:14px;padding:12px 16px;background:rgba(255,255,255,.96);color:var(--ink);outline:none;font-size:15px}
@@ -82,6 +84,7 @@ main{padding:16px;max-width:640px;margin:0 auto}
 .t-share{background:#eef0fb;color:var(--brand)}
 .t-edit{background:#e8f6f0;color:var(--ok)}
 .t-del{background:#fdeceb;color:var(--danger)}
+.pubnote{margin-bottom:0;font-weight:700;opacity:.8}
 .note{font-size:12px;color:var(--mute);text-align:center;margin:18px 6px}
 
 #fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 20px);width:60px;height:60px;border-radius:20px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;display:grid;place-items:center;box-shadow:0 12px 26px rgba(91,75,219,.45);z-index:6}
@@ -166,7 +169,7 @@ main{padding:16px;max-width:640px;margin:0 auto}
 <div id="app">
   <header>
     <div class="bar1">
-      <h1>کارت‌های بانکی من<small id="count"></small></h1>
+      <h1>کارت‌نما<small id="count"></small><small class="pub">گروه نرم‌افزاری امیر</small></h1>
       <button class="iconbtn" id="menuBtn" aria-label="منو"></button>
     </div>
     <input id="search" type="search" placeholder="جست‌وجو: نام بانک، ۴ رقم آخر، کد، توضیحات…">
@@ -174,6 +177,7 @@ main{padding:16px;max-width:640px;margin:0 auto}
   <main>
     <div id="banner"></div>
     <div id="list"></div>
+    <p class="note pubnote">گروه نرم‌افزاری امیر</p>
     <p class="note">🔒 اطلاعات فقط روی همین گوشی ذخیره می‌شود و به هیچ سرویسی ارسال نمی‌شود.<br>با فعال بودن قفل، اطلاعات رمزگذاری می‌شوند. حتماً گاهی از منو «پشتیبان‌گیری» کنید.</p>
   </main>
   <button id="fab" aria-label="افزودن بانک"></button>
@@ -249,7 +253,7 @@ main{padding:16px;max-width:640px;margin:0 auto}
 <div id="lockScr" class="lockscr hidden">
   <form id="lockForm" class="lockbox" autocomplete="off">
     <div class="lockic">🔒</div>
-    <h2>کارت‌های بانکی من</h2>
+    <h2>کارت‌نما</h2>
     <p>رمز قفل را وارد کنید</p>
     <input id="lockPass" type="password" dir="ltr" autocomplete="off">
     <button type="submit" class="primary" id="lockBtn">باز کردن</button>

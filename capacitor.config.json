@@ -1,6 +1,8 @@
 {
   "appId": "com.amir.bankcards",
-  "appName": "کارت‌های بانکی من",
+  "appName": "کارت‌نما",
   "webDir": "www",
-  "android": { "allowMixedContent": false }
+  "android": {
+    "allowMixedContent": false
+  }
 }
