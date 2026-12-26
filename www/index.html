@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5b4bdb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>کارت‌های بانکی من</title>
+<style>
+:root{--bg:#f2f3fb;--ink:#1c1b33;--mute:#6b6f8a;--brand:#5b4bdb;--brand2:#8b5cf6;--line:#e7e9f4;--danger:#e5484d;--ok:#12a36b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",system-ui,sans-serif;font-size:15px;line-height:1.65;padding-bottom:110px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hidden{display:none!important}
+
+header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 16px;border-radius:0 0 24px 24px;box-shadow:0 10px 26px rgba(91,75,219,.28)}
+.bar1{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+h1{font-size:19px;margin:0;font-weight:800}
+h1 small{display:block;font-size:12px;font-weight:400;opacity:.85}
+.iconbtn{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center}
+.iconbtn svg{width:22px;height:22px}
+#search{width:100%;border:0;border-radius:14px;padding:12px 16px;background:rgba(255,255,255,.96);color:var(--ink);outline:none;font-size:15px}
+
+main{padding:16px;max-width:640px;margin:0 auto}
+.empty{text-align:center;padding:50px 20px;color:var(--mute)}
+.empty .big{font-size:60px}
+.empty h2{color:var(--ink);margin:8px 0 4px}
+.primary{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-radius:14px;padding:12px 22px;font-weight:700;box-shadow:0 8px 18px rgba(91,75,219,.3)}
+.ghost{background:#eceefa;color:var(--ink);border-radius:14px;padding:12px 22px;font-weight:700}
+
+/* ---- card ---- */
+.bk{margin-bottom:22px}
+.face{position:relative;z-index:1;aspect-ratio:1.586/1;min-height:200px;border-radius:22px;color:#fff;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;cursor:pointer;box-shadow:0 14px 30px rgba(30,30,70,.28),inset 0 1px 0 rgba(255,255,255,.25)}
+.face::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.09);inset-inline-end:-80px;top:-110px;pointer-events:none}
+.face::after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06);inset-inline-start:-70px;bottom:-90px;pointer-events:none}
+.face>*{position:relative;z-index:1}
+.f-top{display:flex;align-items:center;gap:10px}
+.f-name{flex:1;min-width:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,.25)}
+.lg{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.lg img{width:100%;height:100%;object-fit:contain}
+.lg.mono{font-weight:800;font-size:20px;color:var(--mc,#5b4bdb)}
+.chev{transition:.25s;display:grid;opacity:.9}
+.chev svg{width:22px;height:22px}
+.bk.open .chev{transform:rotate(180deg)}
+.emv{width:46px;height:34px;border-radius:7px;background:linear-gradient(135deg,#f6dd8a,#c9a23f);position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);margin-top:2px}
+.emv::before{content:"";position:absolute;inset:7px 14px;border:1.5px solid rgba(0,0,0,.28);border-radius:3px}
+.emv::after{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:rgba(0,0,0,.28)}
+.f-num{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.digits{font-size:clamp(17px,5.4vw,24px);letter-spacing:1.5px;font-weight:700;direction:ltr;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.3)}
+.acts{display:flex;gap:6px;flex:none}
+.ib{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.2);color:#fff;transition:.15s}
+.ib svg{width:19px;height:19px}
+.ib:active{transform:scale(.9)}
+.ib.ok{background:#fff;color:var(--ok)}
+.f-bot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.f-box{min-width:0}
+.f-box small{display:block;font-size:10px;opacity:.8;line-height:1.2}
+.f-box b{font-size:15px;letter-spacing:1px;display:block}
+.f-box.codebox{max-width:40%;text-align:left}
+.f-box.codebox b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.3px}
+.blankln{min-width:56px;height:20px;border-bottom:1.5px dashed rgba(255,255,255,.7)}
+
+.bd{display:none;background:#fff;border-radius:0 0 22px 22px;margin:-18px 8px 0;padding:26px 14px 14px;box-shadow:0 8px 20px rgba(40,40,90,.1);position:relative;z-index:0}
+.bk.open .bd{display:block}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.row:last-of-type{border-bottom:0}
+.lb{width:92px;flex:none;color:var(--mute);font-size:13px}
+.vl{flex:1;min-width:0;font-weight:600;word-break:break-word}
+.vl.ltr{direction:ltr;text-align:right}
+.vl.empty0{color:#b5b8cc;font-weight:400}
+.vl.secret{letter-spacing:2px}
+.ac{display:flex;gap:6px;flex:none}
+.ac .ib{background:#eef0fb;color:var(--brand)}
+.ac .ib.ok{background:var(--ok);color:#fff}
+.tools{display:flex;gap:8px;margin-top:10px}
+.tools button{flex:1;padding:10px;border-radius:12px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.tools svg{width:18px;height:18px}
+.t-share{background:#eef0fb;color:var(--brand)}
+.t-edit{background:#e8f6f0;color:var(--ok)}
+.t-del{background:#fdeceb;color:var(--danger)}
+.note{font-size:12px;color:var(--mute);text-align:center;margin:18px 6px}
+
+#fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 20px);width:60px;height:60px;border-radius:20px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;display:grid;place-items:center;box-shadow:0 12px 26px rgba(91,75,219,.45);z-index:6}
+#fab svg{width:30px;height:30px}
+
+.menu{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 62px);background:#fff;border-radius:16px;box-shadow:0 14px 40px rgba(20,20,60,.25);padding:6px;z-index:20;min-width:230px}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:12px 14px;border-radius:12px;font-weight:600}
+.menu button:active{background:#f0f1fb}
+.menu svg{width:20px;height:20px;color:var(--brand);flex:none}
+.shield{position:fixed;inset:0;z-index:15}
+
+.overlay{position:fixed;inset:0;background:rgba(18,16,45,.5);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:26px 26px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 20px);animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.grab{width:44px;height:5px;border-radius:3px;background:#d8daea;margin:4px auto 10px}
+.sheet h2{margin:0 0 6px;font-size:18px}
+.sheet label{display:block;margin:14px 0 5px;font-size:13px;color:var(--mute);font-weight:600}
+.sheet input,.sheet textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fafbff;outline:none;font-size:16px}
+.sheet input:focus,.sheet textarea:focus{border-color:var(--brand);background:#fff}
+.namebox{display:flex;gap:10px;align-items:center}
+.logoPick{width:54px;height:54px;border-radius:50%;border:2px dashed #c9ccea;background:#fff;display:grid;place-items:center;flex:none;overflow:hidden;color:var(--brand)}
+.logoPick img{width:100%;height:100%;object-fit:contain}
+.logoPick svg{width:24px;height:24px}
+.linkbtn{color:var(--danger);font-size:12px;margin-top:6px}
+.swatches{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #d8daea}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+.hint{font-size:12px;margin-top:4px;min-height:18px;color:var(--mute)}
+.hint.warn{color:#c77700}
+.hint.good{color:var(--ok)}
+.ir{display:flex;direction:ltr;align-items:center;gap:8px}
+.ir span{font-weight:800;background:#eceefa;border-radius:12px;padding:11px 12px;color:var(--brand)}
+.btns{display:flex;gap:10px;margin-top:20px}
+.btns .primary{flex:2}.btns .ghost{flex:1}
+.sample{font-size:12px;color:var(--brand);margin-top:6px;text-decoration:underline}
+
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%) translateY(20px);background:#1c1b33;color:#fff;padding:10px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.banner{background:#fff4e0;color:#8a5a00;border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:13px}
+.banner button{color:var(--brand);font-weight:700;text-decoration:underline;margin-inline-start:6px}
+
+.lockscr{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#4a3bc4,#8b5cf6);display:grid;place-items:center;padding:20px}
+.lockbox{background:#fff;border-radius:26px;padding:28px 22px;width:100%;max-width:360px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.lockbox .lockic{font-size:46px;line-height:1}
+.lockbox h2{margin:8px 0 2px;font-size:19px}
+.lockbox p{margin:0 0 14px;color:var(--mute);font-size:14px}
+.lockbox input{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font-size:18px;text-align:center;outline:none;background:#fafbff;margin-bottom:12px}
+.lockbox input:focus{border-color:var(--brand)}
+.lockbox .primary{width:100%}
+.lockbox small{display:block;margin-top:12px;color:var(--mute);font-size:11px}
+
+#printArea{display:none}
+@media print{
+  body{background:#fff;padding:0;color:#000}
+  #app,.menu,.shield,.overlay,#fab,#toast,.lockscr{display:none!important}
+  #printArea{display:block}
+  #printArea h1{font-size:18pt;margin:0 0 4px}
+  #printArea .pd{color:#555;font-size:10pt;margin-bottom:12pt}
+  .pb{border:1.2pt solid #333;border-radius:8pt;padding:8pt 10pt;margin-bottom:10pt;break-inside:avoid;page-break-inside:avoid;border-inline-start:7pt solid var(--c)}
+  .pb h2{font-size:14pt;margin:0 0 6pt;display:flex;align-items:center;gap:8pt}
+  .pb h2 img{width:26pt;height:26pt;object-fit:contain}
+  .pb table{width:100%;border-collapse:collapse;font-size:11.5pt}
+  .pb th{width:28%;text-align:right;font-weight:600;color:#333;padding:3pt 0;vertical-align:top}
+  .pb td{padding:3pt 0;direction:rtl}
+  .pb td.l{direction:ltr;text-align:right;letter-spacing:.5pt}
+  .pb td.bl{border-bottom:1pt dotted #444;height:16pt}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.face{aspect-ratio:1.5/1;min-height:210px}
+.f-sheba{font-size:clamp(10px,3.1vw,13px);letter-spacing:1px;font-weight:600;text-align:right;white-space:nowrap;opacity:.95;text-shadow:0 1px 4px rgba(0,0,0,.25)}
+.face{color:var(--fg,#fff)}
+.face::before{background:var(--deco,rgba(255,255,255,.09))}
+.face::after{background:var(--deco,rgba(255,255,255,.06))}
+.face .ib{background:var(--ib,rgba(255,255,255,.2));color:var(--fg,#fff)}
+.face .ib.ok{background:var(--fg,#fff);color:var(--ok)}
+.face .f-name,.face .digits,.face .f-sheba{text-shadow:none}
+.blankln{border-bottom-color:var(--fg,#fff)!important;opacity:.8}
+.face{box-shadow:0 14px 30px rgba(30,30,70,.24),inset 0 0 0 1px rgba(128,128,128,.18)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="bar1">
+      <h1>کارت‌های بانکی من<small id="count"></small></h1>
+      <button class="iconbtn" id="menuBtn" aria-label="منو"></button>
+    </div>
+    <input id="search" type="search" placeholder="جست‌وجو: نام بانک، ۴ رقم آخر، کد، توضیحات…">
+  </header>
+  <main>
+    <div id="banner"></div>
+    <div id="list"></div>
+    <p class="note">🔒 اطلاعات فقط روی همین گوشی ذخیره می‌شود و به هیچ سرویسی ارسال نمی‌شود.<br>با فعال بودن قفل، اطلاعات رمزگذاری می‌شوند. حتماً گاهی از منو «پشتیبان‌گیری» کنید.</p>
+  </main>
+  <button id="fab" aria-label="افزودن بانک"></button>
+</div>
+
+<div id="shield" class="shield hidden"></div>
+<div id="menu" class="menu hidden"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<div id="sheet" class="overlay hidden">
+  <form id="form" class="sheet" autocomplete="off" novalidate>
+    <div class="grab"></div>
+    <h2 id="formTitle">افزودن بانک</h2>
+    <a class="sample" id="sampleBtn" href="#">پر کردن فرم با نمونهٔ تستی</a>
+
+    <label>نام بانک و لوگو</label>
+    <div class="namebox">
+      <button type="button" class="logoPick" id="logoBtn" aria-label="انتخاب لوگو"></button>
+      <input id="fBank" list="bankList" placeholder="مثلاً بانک ملی">
+    </div>
+    <datalist id="bankList"></datalist>
+    <button type="button" class="linkbtn hidden" id="logoDel">حذف لوگو</button>
+    <input type="file" id="logoFile" accept="image/*" hidden>
+    <div class="swatches" id="swatches"></div>
+
+    <label>شماره کارت (۱۶ رقم)</label>
+    <input id="fCard" inputmode="numeric" dir="ltr" placeholder="0000 0000 0000 0000">
+    <div class="hint" id="hCard"></div>
+
+    <label>رمز (اختیاری — اگر ننویسی خالی می‌ماند)</label>
+    <input id="fPass" dir="ltr" autocomplete="off" placeholder="">
+
+    <label>کد اختصاصی (هر متنی، هر طولی)</label>
+    <input id="fCode" placeholder="مثلاً A1 یا هر عبارتی">
+
+    <label>شماره شبا</label>
+    <div class="ir"><span>IR</span><input id="fSheba" inputmode="numeric" dir="ltr" placeholder="00 0000 0000 0000 0000 0000 00"></div>
+    <div class="hint" id="hSheba"></div>
+
+    <label>تاریخ انقضا (سال/ماه)</label>
+    <input id="fExp" inputmode="numeric" dir="ltr" maxlength="5" placeholder="05/04">
+
+    <label>CVV2 (اختیاری — اگر ننویسی خالی می‌ماند)</label>
+    <input id="fCvv" inputmode="numeric" dir="ltr" maxlength="4" autocomplete="off">
+
+    <label>توضیحات بیشتر (مثلاً کد شعبه)</label>
+    <textarea id="fNotes" rows="3" placeholder="کد شعبه، شماره حساب، یادداشت…"></textarea>
+
+    <div class="btns">
+      <button type="submit" class="primary">ذخیره</button>
+      <button type="button" class="ghost" id="cancelBtn">انصراف</button>
+    </div>
+  </form>
+</div>
+
+<div id="pinSheet" class="overlay hidden">
+  <form id="pinForm" class="sheet" autocomplete="off" novalidate>
+    <div class="grab"></div>
+    <h2 id="pinTitle">فعال‌سازی قفل</h2>
+    <label>رمز قفل (حداقل ۴ کاراکتر)</label>
+    <input id="pin1" type="password" dir="ltr" autocomplete="new-password">
+    <label>تکرار رمز</label>
+    <input id="pin2" type="password" dir="ltr" autocomplete="new-password">
+    <div class="hint" id="pinMsg"></div>
+    <div class="hint warn">اگر این رمز را فراموش کنی، اطلاعات قابل بازیابی نیست؛ پشتیبان بگیر.</div>
+    <div class="btns">
+      <button type="submit" class="primary">ذخیره رمز</button>
+      <button type="button" class="ghost" id="pinCancel">انصراف</button>
+    </div>
+  </form>
+</div>
+
+<div id="lockScr" class="lockscr hidden">
+  <form id="lockForm" class="lockbox" autocomplete="off">
+    <div class="lockic">🔒</div>
+    <h2>کارت‌های بانکی من</h2>
+    <p>رمز قفل را وارد کنید</p>
+    <input id="lockPass" type="password" dir="ltr" autocomplete="off">
+    <button type="submit" class="primary" id="lockBtn">باز کردن</button>
+    <div class="hint" id="lockMsg"></div>
+    <small>باز کردن با اثر انگشت در نسخهٔ APK اضافه می‌شود</small>
+  </form>
+</div>
+
+<div id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+(function(){
+'use strict';
+const KEY='bankCards.v1', KEY2='bankCards.v2.enc';
+const $=s=>document.querySelector(s);
+const NATIVE=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
+const P=n=>(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins[n])||null;
+const isCancel=e=>/cancel/i.test(String(e&&(e.message||e)));
+const COLORS=['#5b4bdb','#0e7a4b','#1b4fa3','#c8102e','#e07b00','#0b8aa6','#b5179e','#2f3e46','#d4a017','#e2557b'];
+const BANKS=[
+['بانک ملی ایران','#0e7a4b'],['بانک سپه','#1b4fa3'],['بانک صادرات ایران','#1a3f8f'],['بانک ملت','#c8102e'],
+['بانک تجارت','#1f4e9c'],['بانک رفاه کارگران','#1b6fb5'],['بانک کشاورزی','#2e8b3d'],['بانک مسکن','#e07b00'],
+['پست بانک ایران','#1b9a5a'],['بانک پاسارگاد','#8a1c3c'],['بانک پارسیان','#7a1f5c'],['بانک سامان','#0b8aa6'],
+['بانک اقتصاد نوین','#6b2d8f'],['بانک کارآفرین','#2f3e46'],['بانک سینا','#1b6fb5'],['بانک آینده','#b5651d'],
+['بانک شهر','#d4202c'],['بانک دی','#0d7c8f'],['بانک سرمایه','#1a3f8f'],['بانک صنعت و معدن','#3a5a40'],
+['بانک توسعه صادرات','#2a6f97'],['بانک توسعه تعاون','#5a8f29'],['بانک انصار','#8a6d1f'],['بانک قوامین','#a63d40'],
+['بانک گردشگری','#e0662f'],['بانک ایران زمین','#2f7f6f'],['بانک رسالت','#4b6cb7'],['بانک مهر اقتصاد','#c2410c'],
+['بانک قرض‌الحسنه مهر ایران','#16803c'],['بانک خاورمیانه','#6d28d9'],['بانک حکمت ایرانیان','#0f766e'],['بانک مرکزی','#374151'],
+['بلو بانک','#e11d2e'],['فارس کارت','#6cc6c9'],['پترو کارت','#ffffff'],['مؤسسه اعتباری ملل','#1d4ed8'],['مؤسسه اعتباری کوثر','#7c3aed'],['بانک توسعه','#2a6f97']
+];
+const BANKCOL={};BANKS.forEach(b=>BANKCOL[b[0]]=b[1]);
+const THEMES={
+ 'ملت':{bg:['#0a0a0c','#2b2314'],fg:'#e9c96a',deco:'rgba(233,201,106,.09)',ib:'rgba(233,201,106,.18)',mc:'#b8902f',edge:'#c9a23f'},
+ 'تجارت':{bg:['#2a6be0','#12388a'],fg:'#ffffff',deco:'rgba(255,255,255,.09)',ib:'rgba(255,255,255,.2)',mc:'#1f4fb8',edge:'#1f4fb8'},
+ 'بلو بانک':{bg:['#e8283a','#8e0f1d'],fg:'#ffffff',deco:'rgba(255,255,255,.09)',ib:'rgba(255,255,255,.2)',mc:'#c8102e',edge:'#c8102e'},
+ 'فارس کارت':{bg:['#b4ece0','#6dc7c7'],fg:'#0b3b44',deco:'rgba(11,59,68,.07)',ib:'rgba(11,59,68,.13)',mc:'#14808a',edge:'#4fb3bf'},
+ 'پترو کارت':{bg:['#ffffff','#eef0f7'],fg:'#1c1b33',deco:'rgba(28,27,51,.05)',ib:'rgba(28,27,51,.08)',mc:'#5b4bdb',edge:'#9aa0c0'}
+};
+function themeFor(b){
+  if(b.custom)return null;
+  const n=String(b.bank||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\s+/g,' ').trim();
+  for(const k in THEMES){if(n===k||n==='بانک '+k)return THEMES[k]}
+  return null;
+}
+function faceTheme(b){
+  const t=themeFor(b);
+  if(t)return t;
+  const c=b.color||'#5b4bdb';
+  return {bg:[c,shade(c,-.42)],fg:'#ffffff',deco:'rgba(255,255,255,.09)',ib:'rgba(255,255,255,.2)',mc:c,edge:c};
+}
+const BIN={'603799':'بانک ملی ایران','589210':'بانک سپه','627648':'بانک توسعه صادرات','627961':'بانک صنعت و معدن','603770':'بانک کشاورزی','639217':'بانک کشاورزی','628023':'بانک مسکن','627760':'پست بانک ایران','502908':'بانک توسعه تعاون','627412':'بانک اقتصاد نوین','622106':'بانک پارسیان','627884':'بانک پارسیان','502229':'بانک پاسارگاد','639347':'بانک پاسارگاد','627488':'بانک کارآفرین','621986':'بانک سامان','639346':'بانک سینا','639607':'بانک سرمایه','636214':'بانک آینده','502806':'بانک شهر','504706':'بانک شهر','502938':'بانک دی','585983':'بانک تجارت','627353':'بانک تجارت','610433':'بانک ملت','991975':'بانک ملت','589463':'بانک رفاه کارگران','627381':'بانک انصار','639370':'بانک مهر اقتصاد','606373':'بانک قرض‌الحسنه مهر ایران','505416':'بانک گردشگری','636949':'بانک حکمت ایرانیان','505785':'بانک ایران زمین','504172':'بانک رسالت','606256':'مؤسسه اعتباری ملل','505801':'مؤسسه اعتباری کوثر','636795':'بانک مرکزی','639194':'بانک پارسیان','603769':'بانک صادرات ایران','585947':'بانک خاورمیانه','639599':'بانک قوامین','628157':'مؤسسه اعتباری توسعه'};
+
+const I={
+copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
+check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg>',
+edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
+chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>',
+up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>',
+print:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg>',
+img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>',
+lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'
+};
+
+/* ---------- helpers ---------- */
+const FA='۰۱۲۳۴۵۶۷۸۹',AR='٠١٢٣٤٥٦٧٨٩';
+const fa=s=>String(s).replace(/\d/g,d=>FA[d]);
+const en=s=>String(s).replace(/[۰-۹]/g,d=>FA.indexOf(d)).replace(/[٠-٩]/g,d=>AR.indexOf(d));
+const digits=s=>en(s).replace(/\D/g,'');
+const norm=s=>en(s).replace(/ي/g,'ی').replace(/ك/g,'ک').toLowerCase();
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtCard=c=>c.replace(/(\d{4})(?=\d)/g,'$1 ').trim();
+const fmtSheba=d=>d.replace(/(\d{4})(?=\d)/g,'$1 ').trim();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function luhn(n){let s=0,alt=false;for(let i=n.length-1;i>=0;i--){let d=+n[i];if(alt){d*=2;if(d>9)d-=9}s+=d;alt=!alt}return s%10===0}
+function shebaOk(d){if(d.length!==24)return false;const s=d.slice(2)+'1827'+d.slice(0,2);let r=0;for(const ch of s)r=(r*10+ +ch)%97;return r===1}
+function shade(h,p){const n=parseInt(h.slice(1),16);const r=n>>16,g=(n>>8)&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(v+(p<0?v*p:(255-v)*p))));return '#'+[f(r),f(g),f(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function initial(name){const t=String(name||'').replace(/^(بانک|مؤسسه اعتباری|موسسه اعتباری)\s*/,'').trim()||String(name||'?');return Array.from(t)[0]||'؟'}
+
+/* ---------- crypto (AES-GCM + PBKDF2) ---------- */
+const hasCrypto=!!(window.crypto&&window.crypto.subtle);
+const TE=new TextEncoder(),TD=new TextDecoder();
+function b64(u){let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+function unb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function deriveKey(pass,salt){
+  const km=await crypto.subtle.importKey('raw',TE.encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encryptJSON(obj,key,salt){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,TE.encode(JSON.stringify(obj))));
+  return {v:2,salt:b64(salt),iv:b64(iv),ct:b64(ct)};
+}
+async function decryptJSON(pkg,key){
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(pkg.iv)},key,unb64(pkg.ct));
+  return JSON.parse(TD.decode(pt));
+}
+
+/* ---------- storage & lock state ---------- */
+let state=[],storageOK=true,lockEnabled=false,lockKey=null,lockSalt=null;
+function safeGet(k){try{return localStorage.getItem(k)}catch(e){storageOK=false;return null}}
+function loadPlain(){
+  try{const r=localStorage.getItem(KEY);state=r?JSON.parse(r):[];if(!Array.isArray(state))state=[]}
+  catch(e){storageOK=false;state=[]}
+}
+async function save(){
+  try{
+    if(lockKey){localStorage.setItem(KEY2,JSON.stringify(await encryptJSON(state,lockKey,lockSalt)))}
+    else{localStorage.setItem(KEY,JSON.stringify(state))}
+    return true;
+  }catch(e){storageOK=false;showBanner();toast('ذخیره‌سازی در این مرورگر کار نمی‌کند');return false}
+}
+function showBanner(){
+  const el=$('#banner');let h='';
+  if(!storageOK)h+='<div class="banner">⚠️ مرورگر اجازهٔ ذخیره‌سازی نمی‌دهد؛ اطلاعات با بستن صفحه پاک می‌شود. فایل را با Chrome باز کنید و از «پشتیبان‌گیری» استفاده کنید.</div>';
+  if(!lockEnabled&&state.some(b=>b.password||b.cvv))h+='<div class="banner">🔓 رمز/CVV2 ذخیره شده ولی قفل فعال نیست و اطلاعات رمزگذاری نشده‌اند.<button type="button" id="bnLock">فعال‌سازی قفل</button></div>';
+  el.innerHTML=h;
+}
+$('#banner').addEventListener('click',e=>{if(e.target.id==='bnLock')openPin()});
+
+/* ---------- toast / copy / share ---------- */
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1900)}
+async function copyText(t){
+  if(NATIVE&&P('Clipboard')){try{await P('Clipboard').write({string:t});return true}catch(e){}}
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return true}}catch(e){}
+  const ta=document.createElement('textarea');
+  ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,t.length);
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  ta.remove();return ok;
+}
+async function shareText(t,title){
+  if(NATIVE&&P('Share')){
+    try{await P('Share').share({title:title||'کارت بانکی',text:t,dialogTitle:'اشتراک‌گذاری'});return}
+    catch(e){if(isCancel(e))return}
+  }
+  if(navigator.share){
+    try{await navigator.share({title:title||'کارت بانکی',text:t});return}
+    catch(e){if(e&&e.name==='AbortError')return}
+  }
+  const ok=await copyText(t);
+  toast(ok?'اشتراک‌گذاری مستقیم پشتیبانی نشد؛ متن کپی شد':'کپی/اشتراک انجام نشد');
+}
+
+const LABELS={card:'شماره کارت',password:'رمز',code:'کد اختصاصی',sheba:'شماره شبا',expiry:'تاریخ انقضا',cvv:'CVV2',notes:'توضیحات'};
+function rawVal(b,f){
+  if(f==='card')return b.card||'';
+  if(f==='sheba')return b.sheba?'IR'+b.sheba:'';
+  return b[f]||'';
+}
+/* "share all": bank name, card number, sheba only (label on one line, value below) */
+function allText(b){
+  const L=[b.bank];
+  if(b.card)L.push('','شماره کارت:',b.card);
+  if(b.sheba)L.push('','شماره شبا:','IR'+b.sheba);
+  return L.join('\n');
+}
+
+/* ---------- render ---------- */
+const expanded=new Set();
+function logo(b){
+  const c=faceTheme(b).mc;
+  return b.logo?`<span class="lg"><img src="${esc(b.logo)}" alt=""></span>`:`<span class="lg mono" style="--mc:${esc(c)}">${esc(initial(b.bank))}</span>`;
+}
+function acts(f,cls){
+  return `<span class="${cls}"><button class="ib" data-act="copy" data-f="${f}" aria-label="کپی">${I.copy}</button><button class="ib" data-act="share" data-f="${f}" aria-label="اشتراک">${I.share}</button></span>`;
+}
+function row(f,val,ltr,disp){
+  const has=!!val;
+  return `<div class="row"><div class="lb">${LABELS[f]}</div><div class="vl${ltr?' ltr':''}${has?'':' empty0'}">${has?esc(disp||val):'—'}</div>${has?acts(f,'ac'):''}</div>`;
+}
+function plainRow(f,val){
+  const has=!!val;
+  return `<div class="row"><div class="lb">${LABELS[f]}</div><div class="vl${has?'':' empty0'}">${has?esc(val):'—'}</div></div>`;
+}
+function secretRow(f,val){
+  const has=!!val;
+  return `<div class="row"><div class="lb">${LABELS[f]}</div><div class="vl ltr${has?' secret':' empty0'}" data-shown="0">${has?'••••••':'—'}</div>${has?`<span class="ac"><button class="ib" data-act="reveal" data-f="${f}" aria-label="نمایش">${I.eye}</button><button class="ib" data-act="copy" data-f="${f}" aria-label="کپی">${I.copy}</button></span>`:''}</div>`;
+}
+function cardHTML(b){
+  const t=faceTheme(b);
+  const open=expanded.has(b.id);
+  const shebaShow=b.sheba?'IR'+fa(fmtSheba(b.sheba)):'';
+  return `<article class="bk${open?' open':''}" data-id="${b.id}">
+  <div class="face" data-act="toggle" style="background:linear-gradient(135deg,${t.bg[0]} 0%,${t.bg[1]} 100%);--fg:${t.fg};--deco:${t.deco};--ib:${t.ib}">
+    <div class="f-top">${logo(b)}<b class="f-name">${esc(b.bank)}</b><span class="chev">${I.chev}</span></div>
+    <div class="emv"></div>
+    <div class="f-num"><span class="digits">${b.card?esc(fa(fmtCard(b.card))):'— — — —'}</span>${b.card?acts('card','acts'):''}</div>
+    <div class="f-sheba" dir="ltr">${shebaShow?esc(shebaShow):'&nbsp;'}</div>
+    <div class="f-bot">
+      <div class="f-box"><small>انقضا</small><b dir="ltr">${b.expiry?esc(fa(b.expiry)):'——'}</b></div>
+      <div class="f-box"><small>CVV2</small><b class="blankln"></b></div>
+    </div>
+  </div>
+  <div class="bd">
+    ${row('card',b.card,true,b.card?fa(fmtCard(b.card)):'')}
+    ${secretRow('password',b.password)}
+    ${plainRow('code',b.code)}
+    ${row('sheba',b.sheba,true,shebaShow)}
+    ${row('expiry',b.expiry,true,b.expiry?fa(b.expiry):'')}
+    ${secretRow('cvv',b.cvv)}
+    ${row('notes',b.notes,false)}
+    <div class="tools">
+      <button class="t-share" data-act="shareAll">${I.share}اشتراک</button>
+      <button class="t-edit" data-act="edit">${I.edit}ویرایش</button>
+      <button class="t-del" data-act="del">${I.trash}حذف</button>
+    </div>
+  </div>
+</article>`;
+}
+function filtered(){
+  const q=norm($('#search').value).trim();
+  if(!q)return state;
+  return state.filter(b=>norm([b.bank,b.card,b.code,b.sheba,b.expiry,b.notes].join(' ')).includes(q));
+}
+function render(){
+  const items=filtered();
+  $('#count').textContent=state.length?fa(state.length)+' بانک ثبت شده':'';
+  const L=$('#list');
+  if(!state.length){
+    L.innerHTML=`<div class="empty"><div class="big">💳</div><h2>هنوز بانکی اضافه نکرده‌اید</h2><p>با دکمهٔ + اولین بانک را ثبت کنید.</p><button class="primary" id="emptyAdd">افزودن بانک</button></div>`;
+    const eb=$('#emptyAdd');if(eb)eb.onclick=()=>openForm();
+    return;
+  }
+  if(!items.length){L.innerHTML='<div class="empty"><div class="big">🔍</div><p>موردی پیدا نشد.</p></div>';return}
+  L.innerHTML=items.map(cardHTML).join('');
+}
+
+/* ---------- list events ---------- */
+$('#list').addEventListener('click',async e=>{
+  const btn=e.target.closest('[data-act]');if(!btn)return;
+  const art=btn.closest('.bk');if(!art)return;
+  const b=state.find(x=>x.id===art.dataset.id);if(!b)return;
+  const act=btn.dataset.act,f=btn.dataset.f;
+  if(act==='toggle'){
+    art.classList.toggle('open');
+    if(art.classList.contains('open'))expanded.add(b.id);else expanded.delete(b.id);
+  }else if(act==='copy'){
+    const ok=await copyText(rawVal(b,f));
+    if(ok){
+      toast('کپی شد: '+LABELS[f]);
+      if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}
+      btn.classList.add('ok');const old=btn.innerHTML;btn.innerHTML=I.check;
+      setTimeout(()=>{btn.classList.remove('ok');btn.innerHTML=old},1100);
+    }else toast('کپی انجام نشد');
+  }else if(act==='reveal'){
+    const el=btn.closest('.row').querySelector('.vl');
+    if(el.dataset.shown==='1'){el.textContent='••••••';el.dataset.shown='0'}
+    else{
+      el.textContent=b[f];el.dataset.shown='1';
+      clearTimeout(el._t);el._t=setTimeout(()=>{el.textContent='••••••';el.dataset.shown='0'},8000);
+    }
+  }else if(act==='share'){
+    shareText(b.bank+' — '+LABELS[f]+': '+rawVal(b,f),b.bank);
+  }else if(act==='shareAll'){
+    shareText(allText(b),b.bank);
+  }else if(act==='edit'){
+    openForm(b.id);
+  }else if(act==='del'){
+    if(confirm('«'+b.bank+'» حذف شود؟ این کار قابل بازگشت نیست.')){
+      state=state.filter(x=>x.id!==b.id);expanded.delete(b.id);await save();render();showBanner();toast('حذف شد');
+    }
+  }
+});
+$('#search').addEventListener('input',render);
+
+/* ---------- form ---------- */
+let cur={id:null,color:COLORS[0],logo:null,auto:false,custom:false};
+function buildStatic(){
+  $('#menuBtn').innerHTML=I.dots;
+  $('#fab').innerHTML=I.plus;
+  $('#logoBtn').innerHTML=I.img;
+  $('#bankList').innerHTML=BANKS.map(b=>`<option value="${esc(b[0])}">`).join('');
+  $('#swatches').innerHTML=COLORS.map(c=>`<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="رنگ"></button>`).join('');
+}
+function setColor(c){
+  cur.color=c;
+  document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s.dataset.c===c));
+  refreshLogoBtn();
+}
+function refreshLogoBtn(){
+  const b=$('#logoBtn');
+  if(cur.logo){b.innerHTML=`<img src="${esc(cur.logo)}" alt="">`;$('#logoDel').classList.remove('hidden')}
+  else{
+    $('#logoDel').classList.add('hidden');
+    const name=$('#fBank').value.trim();
+    b.innerHTML=name?`<span style="font-weight:800;font-size:22px;color:${esc(cur.color)}">${esc(initial(name))}</span>`:I.img;
+  }
+}
+function openForm(id){
+  const b=id?state.find(x=>x.id===id):null;
+  cur={id:b?b.id:null,color:b?b.color:COLORS[0],logo:b?b.logo:null,auto:false,custom:b?!!b.custom:false};
+  $('#formTitle').textContent=b?'ویرایش بانک':'افزودن بانک';
+  $('#sampleBtn').classList.toggle('hidden',!!b);
+  $('#fBank').value=b?b.bank:'';
+  $('#fCard').value=b?fmtCard(b.card||''):'';
+  $('#fPass').value=b?b.password||'':'';
+  $('#fCode').value=b?b.code||'':'';
+  $('#fSheba').value=b?fmtSheba(b.sheba||''):'';
+  $('#fExp').value=b?b.expiry||'':'';
+  $('#fCvv').value=b?b.cvv||'':'';
+  $('#fNotes').value=b?b.notes||'':'';
+  $('#hCard').textContent='';$('#hSheba').textContent='';
+  setColor(cur.color);checkCard();checkSheba();
+  $('#sheet').classList.remove('hidden');
+  document.body.style.overflow='hidden';
+}
+function closeForm(){$('#sheet').classList.add('hidden');document.body.style.overflow=''}
+
+function hint(el,msg,cls){el.textContent=msg;el.className='hint'+(cls?' '+cls:'')}
+function checkCard(){
+  const d=digits($('#fCard').value),h=$('#hCard');
+  if(!d){hint(h,'');return}
+  if(d.length<16){hint(h,fa(d.length)+' از ۱۶ رقم');return}
+  hint(h,luhn(d)?'✓ شمارهٔ کارت معتبر است':'⚠ این شماره با الگوی استاندارد کارت نمی‌خواند (قابل ذخیره است)',luhn(d)?'good':'warn');
+}
+function checkSheba(){
+  const d=digits($('#fSheba').value),h=$('#hSheba');
+  if(!d){hint(h,'');return}
+  if(d.length<24){hint(h,fa(d.length)+' از ۲۴ رقم');return}
+  hint(h,shebaOk(d)?'✓ شبا معتبر است':'⚠ شبا با الگوی استاندارد نمی‌خواند (قابل ذخیره است)',shebaOk(d)?'good':'warn');
+}
+$('#fCard').addEventListener('input',e=>{
+  const d=digits(e.target.value).slice(0,16);
+  e.target.value=fmtCard(d);checkCard();
+  if(d.length>=6){
+    const bank=BIN[d.slice(0,6)],nm=$('#fBank');
+    if(bank&&(!nm.value.trim()||cur.auto)){nm.value=bank;cur.auto=true;if(BANKCOL[bank])setColor(BANKCOL[bank]);refreshLogoBtn()}
+  }
+});
+$('#fSheba').addEventListener('input',e=>{
+  const d=digits(e.target.value).slice(0,24);
+  e.target.value=fmtSheba(d);checkSheba();
+});
+$('#fExp').addEventListener('input',e=>{
+  const d=digits(e.target.value).slice(0,4);
+  e.target.value=d.length>2?d.slice(0,2)+'/'+d.slice(2):d;
+});
+$('#fCvv').addEventListener('input',e=>{e.target.value=digits(e.target.value).slice(0,4)});
+$('#fBank').addEventListener('input',()=>{cur.auto=false;refreshLogoBtn()});
+$('#fBank').addEventListener('change',e=>{const c=BANKCOL[e.target.value.trim()];if(c)setColor(c)});
+$('#swatches').addEventListener('click',e=>{const s=e.target.closest('.sw');if(s){cur.custom=true;setColor(s.dataset.c);toast('رنگ دلخواه انتخاب شد')}});
+$('#logoBtn').addEventListener('click',()=>$('#logoFile').click());
+$('#logoDel').addEventListener('click',()=>{cur.logo=null;refreshLogoBtn()});
+$('#logoFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    const im=new Image();
+    im.onload=()=>{
+      const S=128,c=document.createElement('canvas');c.width=c.height=S;
+      const x=c.getContext('2d'),k=Math.min(S/im.width,S/im.height),w=im.width*k,h=im.height*k;
+      x.drawImage(im,(S-w)/2,(S-h)/2,w,h);
+      cur.logo=c.toDataURL('image/png');refreshLogoBtn();
+    };
+    im.onerror=()=>toast('تصویر خوانده نشد');
+    im.src=r.result;
+  };
+  r.readAsDataURL(f);e.target.value='';
+});
+$('#sampleBtn').addEventListener('click',e=>{
+  e.preventDefault();
+  $('#fBank').value='بانک ملی ایران';setColor(BANKCOL['بانک ملی ایران']);
+  $('#fCard').value='6037 9900 0000 0000';
+  $('#fCode').value='نمونهٔ تستی';
+  $('#fSheba').value=fmtSheba('000000000000000000000000');
+  $('#fExp').value='05/04';
+  $('#fNotes').value='نمونهٔ تستی — کد شعبه: ۱۲۳۴';
+  checkCard();checkSheba();refreshLogoBtn();
+});
+$('#cancelBtn').addEventListener('click',closeForm);
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeForm()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeForm();closeMenu();closePin()}});
+$('#fab').addEventListener('click',()=>openForm());
+
+$('#form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const bank=$('#fBank').value.trim();
+  if(!bank){toast('نام بانک را بنویسید');$('#fBank').focus();return}
+  const rec={
+    id:cur.id||uid(),bank,custom:!!cur.custom,color:cur.color,logo:cur.logo||null,
+    card:digits($('#fCard').value).slice(0,16),
+    password:$('#fPass').value.trim(),
+    code:$('#fCode').value.trim(),
+    sheba:digits($('#fSheba').value).slice(0,24),
+    expiry:$('#fExp').value.trim(),
+    cvv:digits($('#fCvv').value).slice(0,4),
+    notes:$('#fNotes').value.trim()
+  };
+  const wasEdit=!!cur.id;
+  if(wasEdit){
+    const i=state.findIndex(x=>x.id===cur.id);
+    if(i>=0){rec.createdAt=state[i].createdAt;state[i]=rec}else state.unshift(rec);
+  }else{rec.createdAt=Date.now();state.unshift(rec);expanded.add(rec.id)}
+  if(await save()){closeForm();render();showBanner();toast(wasEdit?'تغییرات ذخیره شد':'بانک اضافه شد')}
+});
+
+/* ---------- menu ---------- */
+function buildMenu(){
+  const it=[['export',I.down,'پشتیبان‌گیری (دانلود فایل)'],['import',I.up,'بازیابی از پشتیبان'],['print',I.print,'چاپ / ذخیره PDF']];
+  if(NATIVE){const i=it.findIndex(x=>x[0]==='print');if(i>=0)it.splice(i,1)}
+  if(lockEnabled)it.push(['lockNow',I.lock,'قفل کردن همین حالا'],['pin',I.lock,'تغییر رمز قفل'],['unlockoff',I.lock,'غیرفعال کردن قفل']);
+  else it.push(['pin',I.lock,'فعال‌سازی قفل (رمز)']);
+  $('#menu').innerHTML=it.map(i=>`<button data-m="${i[0]}">${i[1]}${i[2]}</button>`).join('');
+}
+function openMenu(){$('#menu').classList.remove('hidden');$('#shield').classList.remove('hidden')}
+function closeMenu(){$('#menu').classList.add('hidden');$('#shield').classList.add('hidden')}
+$('#menuBtn').addEventListener('click',()=>$('#menu').classList.contains('hidden')?openMenu():closeMenu());
+$('#shield').addEventListener('click',closeMenu);
+$('#menu').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-m]');if(!b)return;
+  closeMenu();
+  const m=b.dataset.m;
+  if(m==='export')exportBackup();
+  else if(m==='import')$('#importFile').click();
+  else if(m==='print')doPrint();
+  else if(m==='lockNow')lockNow();
+  else if(m==='pin')openPin();
+  else if(m==='unlockoff'){
+    if(!confirm('قفل غیرفعال شود؟ اطلاعات بدون رمزگذاری روی گوشی می‌ماند.'))return;
+    lockKey=null;lockSalt=null;lockEnabled=false;
+    if(await save()){try{localStorage.removeItem(KEY2)}catch(_){}buildMenu();showBanner();toast('قفل غیرفعال شد')}
+  }
+});
+
+/* ---------- app lock ---------- */
+function showLockScreen(){
+  $('#lockScr').classList.remove('hidden');$('#lockPass').value='';$('#lockMsg').textContent='';
+  setTimeout(()=>$('#lockPass').focus(),60);
+}
+function lockNow(){
+  if(!lockEnabled)return;
+  lockKey=null;state=[];expanded.clear();
+  closeForm();closeMenu();closePin();
+  $('#list').innerHTML='';$('#search').value='';$('#printArea').innerHTML='';$('#count').textContent='';$('#banner').innerHTML='';
+  showLockScreen();
+}
+async function tryUnlock(pass){
+  try{
+    const pkg=JSON.parse(localStorage.getItem(KEY2));
+    const salt=unb64(pkg.salt),key=await deriveKey(pass,salt);
+    state=await decryptJSON(pkg,key);
+    if(!Array.isArray(state))state=[];
+    lockKey=key;lockSalt=salt;return true;
+  }catch(e){return false}
+}
+$('#lockForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const pass=$('#lockPass').value;if(!pass)return;
+  $('#lockBtn').disabled=true;$('#lockMsg').textContent='در حال بررسی…';
+  const ok=await tryUnlock(pass);
+  $('#lockBtn').disabled=false;
+  if(ok){$('#lockScr').classList.add('hidden');render();showBanner()}
+  else{$('#lockMsg').textContent='رمز اشتباه است';$('#lockPass').select()}
+});
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)hiddenAt=Date.now();
+  else if(lockEnabled&&lockKey&&hiddenAt&&Date.now()-hiddenAt>30000)lockNow();
+});
+function openPin(){
+  if(!hasCrypto){toast('قفل در این مرورگر پشتیبانی نمی‌شود؛ فایل را با Chrome باز کنید');return}
+  $('#pinTitle').textContent=lockEnabled?'تغییر رمز قفل':'فعال‌سازی قفل';
+  $('#pin1').value='';$('#pin2').value='';$('#pinMsg').textContent='';$('#pinMsg').className='hint';
+  $('#pinSheet').classList.remove('hidden');
+  setTimeout(()=>$('#pin1').focus(),60);
+}
+function closePin(){$('#pinSheet').classList.add('hidden')}
+$('#pinCancel').addEventListener('click',closePin);
+$('#pinSheet').addEventListener('click',e=>{if(e.target.id==='pinSheet')closePin()});
+$('#pinForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const a=$('#pin1').value,c=$('#pin2').value,m=$('#pinMsg');
+  if(a.length<4){hint(m,'رمز باید حداقل ۴ کاراکتر باشد','warn');return}
+  if(a!==c){hint(m,'تکرار رمز یکسان نیست','warn');return}
+  hint(m,'در حال رمزگذاری…');
+  try{
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    lockKey=await deriveKey(a,salt);lockSalt=salt;lockEnabled=true;
+    if(await save()){
+      try{localStorage.removeItem(KEY)}catch(_){}
+      closePin();buildMenu();showBanner();toast('قفل فعال شد؛ اطلاعات رمزگذاری شد');
+    }
+  }catch(err){hint(m,'خطا در رمزگذاری','warn')}
+});
+
+/* ---------- backup ---------- */
+async function exportBackup(){
+  if(!state.length){toast('چیزی برای پشتیبان‌گیری نیست');return}
+  const data={app:'bank-cards',version:2,exported:new Date().toISOString(),items:state};
+  let out;
+  if(lockKey){
+    out=await encryptJSON(data,lockKey,lockSalt);out.app='bank-cards';out.enc=true;
+  }else{
+    if(state.some(b=>b.password||b.cvv)&&!confirm('قفل فعال نیست؛ فایل پشتیبان شامل رمز و CVV2 به‌صورت متن ساده است. ادامه می‌دهید؟'))return;
+    out=data;
+  }
+  if(NATIVE&&P('Filesystem')&&P('Share')){
+    try{
+      const fname='bank-cards-backup-'+new Date().toISOString().slice(0,10)+'.json';
+      const r=await P('Filesystem').writeFile({path:fname,data:JSON.stringify(out,null,2),directory:'CACHE',encoding:'utf8'});
+      await P('Share').share({title:'پشتیبان کارت‌های بانکی',url:r.uri,dialogTitle:'ذخیره یا ارسال فایل پشتیبان'});
+      toast('فایل پشتیبان آماده شد؛ جایی که می‌خواهید ذخیره کنید (مثلاً Drive یا Files)');
+    }catch(e){if(!isCancel(e))toast('ساخت فایل پشتیبان انجام نشد')}
+    return;
+  }
+  const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='bank-cards-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  toast(lockKey?'پشتیبان رمزگذاری‌شده ساخته شد':'فایل پشتیبان ساخته شد');
+}
+$('#importFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=async()=>{
+    try{
+      let j=JSON.parse(r.result);
+      if(j&&j.enc){
+        if(!hasCrypto){toast('این مرورگر رمزگشایی را پشتیبانی نمی‌کند');return}
+        const pass=prompt('رمز قفلِ زمان ساخت این پشتیبان را وارد کنید');
+        if(!pass)return;
+        try{j=await decryptJSON(j,await deriveKey(pass,unb64(j.salt)))}
+        catch(_){toast('رمز اشتباه است');return}
+      }
+      const arr=Array.isArray(j)?j:j.items;
+      if(!Array.isArray(arr))throw 0;
+      let added=0;const have=new Set(state.map(x=>x.id));
+      arr.forEach(o=>{
+        if(!o||!o.bank)return;
+        if(o.id&&have.has(o.id))return;
+        const id=o.id?String(o.id):uid();
+        state.push({id,bank:String(o.bank),custom:!!o.custom,color:/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:COLORS[0],
+          logo:typeof o.logo==='string'&&o.logo.startsWith('data:image/')?o.logo:null,
+          card:digits(o.card||'').slice(0,16),password:String(o.password||'').slice(0,100),
+          code:String(o.code||'').slice(0,200),sheba:digits(o.sheba||'').slice(0,24),
+          expiry:String(o.expiry||'').slice(0,5),cvv:digits(o.cvv||'').slice(0,4),
+          notes:String(o.notes||''),createdAt:o.createdAt||Date.now()});
+        have.add(id);added++;
+      });
+      await save();render();showBanner();toast(added?fa(added)+' بانک بازیابی شد':'مورد جدیدی پیدا نشد');
+    }catch(_){toast('فایل پشتیبان معتبر نیست')}
+  };
+  r.readAsText(f);e.target.value='';
+});
+
+/* ---------- print ---------- */
+let printSecrets=false;
+function pv(b,f){return printSecrets&&b[f]?`<td class="l">${esc(b[f])}</td>`:'<td class="bl"></td>'}
+function buildPrint(){
+  const items=filtered();
+  const d=new Date().toLocaleDateString('fa-IR');
+  $('#printArea').innerHTML='<h1>فهرست کارت‌های بانکی</h1><div class="pd">تاریخ چاپ: '+esc(d)+(printSecrets?'':' — رمز و CVV2 عمداً خالی است.')+'</div>'+
+  items.map(b=>`<section class="pb" style="--c:${esc(faceTheme(b).edge)}">
+    <h2>${b.logo?`<img src="${esc(b.logo)}" alt="">`:''}${esc(b.bank)}</h2>
+    <table>
+      <tr><th>شماره کارت</th><td class="l">${esc(b.card?fa(fmtCard(b.card)):'')}</td></tr>
+      <tr><th>رمز</th>${pv(b,'password')}</tr>
+      <tr><th>کد اختصاصی</th><td>${esc(b.code||'')}</td></tr>
+      <tr><th>شماره شبا</th><td class="l">${esc(b.sheba?fa('IR'+fmtSheba(b.sheba)):'')}</td></tr>
+      <tr><th>تاریخ انقضا</th><td class="l">${esc(b.expiry?fa(b.expiry):'')}</td></tr>
+      <tr><th>CVV2</th>${pv(b,'cvv')}</tr>
+      <tr><th>توضیحات</th><td>${esc(b.notes||'')}</td></tr>
+    </table></section>`).join('');
+}
+function doPrint(){
+  if(!state.length){toast('چیزی برای چاپ نیست');return}
+  printSecrets=false;
+  if(state.some(b=>b.password||b.cvv))printSecrets=confirm('رمز و CVV2 هم روی کاغذ چاپ شود؟\nاوکی = چاپ شود، انصراف = خالی بماند (امن‌تر)');
+  buildPrint();setTimeout(()=>window.print(),80);
+}
+window.addEventListener('beforeprint',buildPrint);
+window.addEventListener('afterprint',()=>{printSecrets=false;$('#printArea').innerHTML=''});
+
+/* ---------- init ---------- */
+if(!NATIVE&&'serviceWorker' in navigator&&location.protocol.indexOf('http')===0){try{navigator.serviceWorker.register('sw.js')}catch(_){}}
+buildStatic();
+if(safeGet(KEY2)){
+  lockEnabled=true;buildMenu();showLockScreen();
+}else{
+  loadPlain();buildMenu();render();showBanner();
+}
+})();
+</script>
+</body>
+</html>

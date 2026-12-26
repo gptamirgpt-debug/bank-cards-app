@@ -1,0 +1,6 @@
+{
+  "appId": "com.amir.bankcards",
+  "appName": "کارت‌های بانکی من",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
